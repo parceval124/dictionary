@@ -15,7 +15,13 @@ header h1{margin:0 0 10px;font-size:32px;line-height:40px;letter-spacing:-.5px}
 #clear{position:absolute;right:0;top:0;width:44px;height:44px;display:grid;place-items:center;color:var(--soft)}
 .scroll{flex:1;min-height:0;overflow-y:auto;-webkit-overflow-scrolling:touch;overscroll-behavior:contain}
 #results{padding:4px 0 24px 20px}
-#results button{display:block;width:100%;min-height:54px;padding:12px 20px 12px 0;border-bottom:1px solid var(--line);font-size:19px;text-align:left;overflow-wrap:anywhere}
+#results .word{display:block;width:100%;min-height:54px;padding:12px 20px 12px 0;border-bottom:1px solid var(--line);font-size:19px;text-align:left;overflow-wrap:anywhere}
+.recent-head{display:flex;align-items:center;justify-content:space-between;padding-right:20px}
+.recent-head h2{margin:0;font-size:15px;line-height:21px;font-weight:400;color:var(--soft)}
+.recent-head button{min-height:44px;padding-left:16px;font-size:15px;color:var(--link)}
+.recent{display:flex;align-items:center;border-bottom:1px solid var(--line)}
+#results .recent .word{flex:1;width:auto;min-width:0;border-bottom:0}
+.remove{flex:none;width:54px;height:54px;display:grid;place-items:center;color:var(--soft)}
 .note{margin:14px 20px 4px 0;font-size:15px;line-height:21px;color:var(--soft)}
 #status{padding:10px 20px calc(10px + env(safe-area-inset-bottom));font-size:15px;line-height:21px;color:var(--soft);border-top:1px solid var(--line)}
 #status:empty{display:none}

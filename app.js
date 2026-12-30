@@ -31,13 +31,29 @@ function guesses(q){
   for(let i=0;i<keys.length;i++){const k=keys[i];if(Math.abs(k.length-q.length)>max)continue;const d=dist(q,k,max);if(d<=max)o.push([d*3+(k[0]===q[0]?0:2)-freq[i]*.4,i])}
   return o.sort((a,b)=>a[0]-b[0]).slice(0,8).map(x=>x[1]);
 }
-function row(k,label){const b=el('button',label);b.type='button';b.onclick=()=>open(k);return b}
+function row(k,label){const b=el('button',label,'word');b.type='button';b.onclick=()=>open(k);return b}
+function recentList(box){
+  const rec=store.get('recent',[]);
+  if(!rec.length){box.append(el('p','Type a word to see its meaning and synonyms.','note'));return}
+  const h=el('div',null,'recent-head'),c=el('button','Clear all');c.type='button';h.append(el('h2','Recent'),c);box.append(h);
+  c.onclick=()=>{store.set('recent',[]);search()};
+  rec.forEach(([k,d])=>{
+    const r=el('div',null,'recent'),x=el('button',null,'remove');x.type='button';x.setAttribute('aria-label',`Remove ${d} from recent`);
+    x.innerHTML='<svg aria-hidden="true" width="14" height="14" viewBox="0 0 14 14" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M2 2l10 10M12 2L2 12"/></svg>';
+    x.onclick=()=>{
+      store.set('recent',store.get('recent',[]).filter(e=>e[0]!==k));
+      const next=r.nextElementSibling||r.previousElementSibling;r.remove();
+      if(store.get('recent',[]).length)next.querySelector('.remove')?.focus({preventScroll:true});else search();
+    };
+    r.append(row(k,d),x);box.append(r);
+  });
+}
 function more(){const f=document.createDocumentFragment();for(const i of current.slice(shownCount,shownCount+80))f.append(row(keys[i],shown[i]||keys[i]));shownCount+=80;$('results').append(f)}
 function search(){
   const box=$('results'),q=$('q').value.trim().toLowerCase().replace(/[’‘]/g,"'").replace(/\s+/g,' ');
   $('clear').hidden=!$('q').value;box.replaceChildren();box.scrollTop=0;current=[];shownCount=0;
   if(!keys.length)return;
-  if(!q){const rec=store.get('recent',[]);if(rec.length){box.append(el('p','Recent','note'));rec.forEach(([k,d])=>box.append(row(k,d)))}else box.append(el('p','Type a word to see its meaning and synonyms.','note'));return}
+  if(!q){recentList(box);return}
   if(!has(q)){const b=bases(q);if(b.length){b.forEach(k=>box.append(row(k,k)))}}
   const a=lower(q);for(let i=a;i<keys.length&&keys[i].startsWith(q);i++)current.push(i);
   if(!current.length&&!box.children.length){current=guesses(q);box.append(el('p',current.length?'No exact match. Did you mean:':'No entries found. Check the spelling or try a shorter word.','note'))}
@@ -45,7 +61,7 @@ function search(){
 }
 $('results').addEventListener('scroll',e=>{const t=e.target;if(shownCount<current.length&&t.scrollTop+t.clientHeight>t.scrollHeight-600)more()},{passive:true});
 $('q').addEventListener('input',search);
-$('q').addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();const b=$('results').querySelector('button');if(b)b.click()}});
+$('q').addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();const b=$('q').value.trim()&&$('results').querySelector('.word');if(b)b.click()}});
 $('clear').onclick=()=>{$('q').value='';search();$('q').focus()};
 
 // Entry
